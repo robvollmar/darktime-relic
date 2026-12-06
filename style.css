@@ -1,0 +1,682 @@
+:root {
+  --bg: #090909;
+  --ink: #f2efe4;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#relic-shell {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(18px, 4dvh) 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+/* =========================================================
+   ZONE 1: TOP — TARGET FRAME
+   ========================================================= */
+#top-zone {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#target-frame {
+  position: relative;
+  width: 100%;
+  max-width: min(460px, 50dvh);
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+  transition: border-color 0.3s linear;
+}
+
+#target-frame.is-glowing {
+  animation: frame-glow 1.2s ease-in-out 1;
+}
+
+#target-frame.is-glowing .frame-inset {
+  opacity: 0.95;
+}
+
+@keyframes frame-glow {
+  0% {
+    box-shadow: none;
+  }
+  45% {
+    box-shadow: inset 0 0 0 2px var(--ink), 0 0 18px rgba(230, 226, 211, 0.55);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+.frame-inset {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--ink);
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#cover-ghost,
+#fallback-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.12;
+  filter: grayscale(1) contrast(1.6);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#fallback-ghost {
+  display: none;
+}
+
+#slot-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#slot-guides polygon {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.25;
+  transition: opacity 0.25s linear;
+}
+
+#slot-guides polygon.is-target-active {
+  opacity: 0.65;
+}
+
+#slot-guides polygon.is-locked {
+  opacity: 0;
+}
+
+#snapped-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.snapped-shard-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  filter: grayscale(1) contrast(1.25);
+  transition: opacity 0.35s linear;
+}
+
+.snapped-shard-canvas.is-visible {
+  opacity: 1;
+}
+
+#cover-final {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 1.1s ease-in-out;
+}
+
+#cover-final.is-revealed {
+  opacity: 1;
+}
+
+#stem-regions {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  touch-action: manipulation;
+}
+
+#stem-regions polygon {
+  fill: rgba(9, 9, 9, 0);
+  stroke: transparent;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: fill 0.15s linear, stroke 0.15s linear;
+}
+
+#stem-regions polygon.is-unlocked {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#stem-regions polygon.is-muted {
+  fill: rgba(9, 9, 9, 0.72);
+  stroke: var(--ink);
+  stroke-dasharray: 2 3;
+}
+
+/* =========================================================
+   ZONE 2: UPPER-MIDDLE — SHARD TRAY & TRANSIENT VOID
+   ========================================================= */
+#middle-zone {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+#puzzle-stage {
+  width: 100%;
+  transition: opacity 0.35s linear;
+}
+
+#puzzle-stage.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#puzzle-stage.is-collapsed {
+  display: none;
+}
+
+#shard-tray {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  align-items: center;
+  justify-items: stretch;
+  padding: 2px 0;
+  border: none;
+}
+
+.tray-shard {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 2px solid transparent;
+  cursor: default;
+  opacity: 0.28;
+  touch-action: none;
+  transition: opacity 0.3s linear, border-color 0.3s linear;
+}
+
+.tray-shard canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: grayscale(1) contrast(1.25);
+}
+
+.tray-shard.is-awake {
+  opacity: 0.92;
+  cursor: grab;
+  border-color: var(--ink);
+  animation: shard-pulse 2.2s ease-in-out infinite;
+}
+
+.tray-shard.is-awake:active {
+  cursor: grabbing;
+}
+
+.tray-shard.is-dragging {
+  opacity: 0.15;
+  animation: none;
+}
+
+.tray-shard.is-placed {
+  opacity: 0;
+  pointer-events: none;
+  border-color: transparent;
+  animation: none;
+}
+
+.tray-shard.is-shudder {
+  animation: shard-shudder 0.24s linear 1;
+}
+
+@keyframes shard-pulse {
+  0%, 100% {
+    opacity: 0.65;
+    border-color: rgba(230, 226, 211, 0.45);
+  }
+  50% {
+    opacity: 1;
+    border-color: rgba(230, 226, 211, 1);
+  }
+}
+
+@keyframes shard-shudder {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+/* Floating drag proxy */
+.drag-proxy {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  filter: grayscale(1) contrast(1.3);
+}
+
+/* Transient Void — fixed height so layout never shifts */
+#transient-void {
+  height: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+#unmute-btn {
+  padding: 6px 18px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#unmute-btn:hover,
+#unmute-btn:active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+#unmute-btn[hidden] {
+  display: none;
+}
+
+#cue-text {
+  font-size: 13px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.45s linear;
+}
+
+#cue-text.is-visible {
+  opacity: 0.95;
+}
+
+#transient-void.is-finale {
+  overflow: visible;
+}
+
+#cue-text.is-finale {
+  text-transform: none;
+  white-space: normal;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+
+/* =========================================================
+   POST-PUZZLE NATIVE TYPOGRAPHIC CONTROL TIER
+   ========================================================= */
+#post-puzzle-tier {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#post-puzzle-tier[hidden] {
+  display: none;
+}
+
+.marquee-strip {
+  width: 100%;
+  overflow: hidden;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 5px 0;
+  background: var(--bg);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  animation: darktime-marquee 18s linear infinite;
+}
+
+@keyframes darktime-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.dotted-divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 2px dotted var(--ink);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.7fr 1.2fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* Left Column: Format Profile Stack */
+.col-formats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.format-btn {
+  width: 100%;
+  padding: 8px 9px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.format-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Center Column: Native Pitch/Speed Fader */
+.col-fader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.fader-label,
+.fader-readout {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#speed-track {
+  position: relative;
+  width: 38px;
+  flex: 1 1 auto;
+  min-height: 84px;
+  display: flex;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  outline: none;
+}
+
+#speed-track:focus-visible .fader-line {
+  opacity: 1;
+}
+
+.fader-line {
+  width: 2px;
+  height: 100%;
+  background: var(--ink);
+  opacity: 0.85;
+}
+
+#speed-thumb {
+  position: absolute;
+  left: 50%;
+  width: 26px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+/* Right Column: GetMusic Redemption Card */
+.col-redemption {
+  display: flex;
+}
+
+.redemption-card {
+  width: 100%;
+  border: 2px solid var(--ink);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  text-transform: uppercase;
+}
+
+.card-meta {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.card-sub {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.claim-link {
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bandcamp-toggle {
+  margin-top: auto;
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bandcamp-toggle[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+#bandcamp-slot[hidden] {
+  display: none;
+}
+
+.bandcamp-frame-wrap {
+  border: 2px solid var(--ink);
+  padding: 8px 10px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.bandcamp-site-link {
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* =========================================================
+   ZONE 3: BOTTOM — MASTER VOLUME & LIVE WAVEFORM BAR
+   ========================================================= */
+#bottom-zone {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#volume-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+}
+
+.mute-all-btn {
+  padding: 3px 8px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mute-all-btn.is-muted {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.vol-label,
+.vol-readout {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.vol-readout {
+  min-width: 4ch;
+  text-align: right;
+}
+
+#vol-track {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.vol-line {
+  width: 100%;
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.85;
+}
+
+#vol-thumb {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+#waveform-bar {
+  width: 100%;
+  height: 60px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+#waveform-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

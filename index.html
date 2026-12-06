@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>INQUILINE // DARKTIME</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="relic-shell" aria-label="Inquiline Darktime interactive artifact">
+    <!-- ZONE 1: TOP — TARGET FRAME -->
+    <section id="top-zone" aria-label="Artifact target frame">
+      <div id="target-frame">
+        <div class="frame-inset" aria-hidden="true"></div>
+        <img id="cover-ghost" src="./assets/cover_clean.png" alt="" draggable="false" />
+        <canvas id="fallback-ghost" aria-hidden="true"></canvas>
+        <svg id="slot-guides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="snapped-layer" aria-hidden="true"></div>
+        <img id="cover-final" src="./assets/cover_final.png" alt="Inquiline — Darktime" draggable="false" />
+        <svg id="stem-regions" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Tap cover regions to mute or unmute stems" hidden></svg>
+      </div>
+    </section>
+
+    <!-- ZONE 2: UPPER-MIDDLE — SHARD TRAY, TRANSIENT VOID & POST-PUZZLE CONTROLS -->
+    <section id="middle-zone">
+      <div id="puzzle-stage">
+        <div id="shard-tray" role="group" aria-label="Geometric artifact shards"></div>
+      </div>
+
+      <div id="transient-void" aria-live="polite">
+        <button type="button" id="unmute-btn">UNMUTE ME</button>
+        <span id="cue-text"></span>
+      </div>
+
+      <div id="post-puzzle-tier" hidden>
+        <div class="marquee-strip" aria-label="Bandcamp download codes notice">
+          <div class="marquee-track">
+            <span>FREE BANDCAMP CODES AVAILABLE // RUN OF 100 // CLAIM YOUR DOWNLOAD ON THE CARD BELOW ///&nbsp;</span>
+            <span aria-hidden="true">FREE BANDCAMP CODES AVAILABLE // RUN OF 100 // CLAIM YOUR DOWNLOAD ON THE CARD BELOW ///&nbsp;</span>
+          </div>
+        </div>
+        <hr class="dotted-divider" />
+        <div class="control-grid">
+          <!-- LEFT COLUMN: FORMAT PROFILE STACK -->
+          <div class="col-formats" role="group" aria-label="Playback format profile">
+            <button type="button" class="format-btn is-active" data-format="digital" aria-pressed="true">DIGITAL</button>
+            <button type="button" class="format-btn" data-format="cassette" aria-pressed="false">CASSETTE</button>
+            <button type="button" class="format-btn" data-format="eighttrack" aria-pressed="false">8-TRACK</button>
+            <button type="button" class="format-btn" data-format="vinyl" aria-pressed="false">VINYL</button>
+          </div>
+
+          <!-- CENTER COLUMN: NATIVE PITCH/SPEED FADER -->
+          <div class="col-fader">
+            <span class="fader-label" id="speed-label">SPEED</span>
+            <div
+              id="speed-track"
+              role="slider"
+              tabindex="0"
+              aria-labelledby="speed-label"
+              aria-valuemin="0.70"
+              aria-valuemax="1.15"
+              aria-valuenow="1.00"
+              aria-valuetext="1.00x"
+            >
+              <div class="fader-line" aria-hidden="true"></div>
+              <div id="speed-thumb" aria-hidden="true"></div>
+            </div>
+            <span id="speed-readout" class="fader-readout">1.00X</span>
+          </div>
+
+          <!-- RIGHT COLUMN: DOWNLOAD & BANDCAMP CARD -->
+          <div class="col-redemption">
+            <div class="redemption-card">
+              <div class="card-sub">RUN OF 100</div>
+              <a
+                class="claim-link"
+                href="GETMUSIC_URL_PLACEHOLDER"
+                target="_blank"
+                rel="noopener noreferrer"
+              >CLAIM DOWNLOAD</a>
+              <button
+                type="button"
+                id="bandcamp-toggle"
+                class="bandcamp-toggle"
+                aria-expanded="false"
+                aria-controls="bandcamp-slot"
+              >BANDCAMP [+]</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bandcamp-slot" hidden>
+          <div class="bandcamp-frame-wrap">
+            <a
+              class="bandcamp-site-link"
+              href="https://inquiline.bandcamp.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >INQUILINE.BANDCAMP.COM &#x2197;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONE 3: BOTTOM — MASTER VOLUME & LIVE WAVEFORM BAR -->
+    <footer id="bottom-zone" aria-label="Master volume and live audio waveform">
+      <div id="volume-bar">
+        <span class="vol-label" id="vol-label">VOL</span>
+        <div
+          id="vol-track"
+          role="slider"
+          tabindex="0"
+          aria-labelledby="vol-label"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="92"
+          aria-valuetext="92%"
+        >
+          <div class="vol-line" aria-hidden="true"></div>
+          <div id="vol-thumb" aria-hidden="true"></div>
+        </div>
+        <span id="vol-readout" class="vol-readout">92%</span>
+        <button type="button" id="mute-all-btn" class="mute-all-btn" aria-pressed="false">MUTE</button>
+      </div>
+      <div id="waveform-bar">
+        <canvas id="waveform-canvas"></canvas>
+      </div>
+    </footer>
+  </main>
+
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
